@@ -70,6 +70,10 @@ export const QuickModelForm: FC<QuickModelFormProps> = ({
       alpha: 1,
       n_estimators: 500,
       max_features: null,
+      hidden_layer_sizes: "100,50,25",
+      activation: "relu",
+      max_iter: 300,
+      learning_rate_init: 0.001,
     },
     balance_classes: false,
     cv10: false,
@@ -100,7 +104,20 @@ export const QuickModelForm: FC<QuickModelFormProps> = ({
       });
       return;
     }
-    await trainQuickModel(formData);
+    const payload = {
+      ...formData,
+      params: {
+        ...formData.params,
+        hidden_layer_sizes:
+          typeof formData.params.hidden_layer_sizes === 'string'
+            ? formData.params.hidden_layer_sizes
+                .split(',')
+                .map(v => parseInt(v.trim(), 10))
+            : formData.params.hidden_layer_sizes,
+      },
+    };
+    
+    await trainQuickModel(payload);
     setDisplayNewModel(false);
   };
 
@@ -246,7 +263,38 @@ export const QuickModelForm: FC<QuickModelFormProps> = ({
                   Automatically balance labels
                 </label>
               </div>
-            ))
+            )) ||
+            (selectedModel == 'mlpclassifier' && (
+              <div key="mlpclassifier">
+                <label htmlFor="hidden_layer_sizes">Hidden layer sizes</label>
+                <input
+                  type="text"
+                  id="hidden_layer_sizes"
+                  {...register('params.hidden_layer_sizes')}
+                ></input>
+                <label htmlFor="activation">Activation function</label>
+                <select id="activation" {...register("params.activation")}>
+                  <option value="relu">relu</option>
+                  <option value="tanh">tanh</option>
+                  <option value="logistic">logistic</option>
+                  <option value="identity">identity</option>
+                </select>
+                <label htmlFor="max_iter">Maximum number of iterations</label>
+                <input
+                  type="number"
+                  step="1"
+                  id="max_iter"
+                  {...register('params.max_iter', { valueAsNumber: true })}
+                ></input>
+                <label htmlFor="learning_rate_init">Learning rate</label>
+                <input
+                  type="number"
+                  step="0.001"
+                  id="learning_rate_init"
+                  {...register('params.learning_rate_init', { valueAsNumber: true })}
+                ></input>
+              </div>
+            ))     
         }
 
         <label htmlFor="test_size">Train-eval split size</label>

@@ -15,6 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
 
 from activetigger.config import config
 from activetigger.datamodels import (
@@ -30,6 +31,7 @@ from activetigger.datamodels import (
     QuickModelComputing,
     QuickModelsProjectStateModel,
     RandomforestParams,
+    MLPClassifierParams,
 )
 from activetigger.db.languagemodels import ModelsService
 from activetigger.db.manager import DatabaseManager
@@ -80,6 +82,7 @@ class QuickModels:
             "knn": KnnParams(n_neighbors=3),
             "randomforest": RandomforestParams(n_estimators=500, max_features=None),
             "multi_naivebayes": Multi_naivebayesParams(alpha=1, fit_prior=True, class_prior=None),
+            "mlpclassifier": MLPClassifierParams(hidden_layer_sizes=(100,), activation='relu', max_iter=300, learning_rate_init=0.001),
         }
 
         self.loaded = {}
@@ -180,6 +183,17 @@ class QuickModels:
             balance_classes = False  # Force the parameter to be set as False
             model_params = params_nb.model_dump()
 
+        if model_type == "mlpclassifier":
+            params_mlp = MLPClassifierParams(**model_params)
+            model = MLPClassifier(
+                hidden_layer_sizes=params_mlp.hidden_layer_sizes,
+                activation=params_mlp.activation,
+                max_iter=params_mlp.max_iter,
+                learning_rate_init=params_mlp.learning_rate_init,
+                random_state=config.random_seed,
+            )
+            model_params = params_mlp.model_dump()
+            
         # launch the compuation (model + statistics) as a future process
         args = {
             "model": model,  # ty: ignore[possibly-unresolved-reference]

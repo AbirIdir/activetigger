@@ -469,6 +469,13 @@ class RandomforestParams(BaseModel):
     max_features: int | None
 
 
+class MLPClassifierParams(BaseModel):
+    hidden_layer_sizes: tuple[int, ...]
+    activation: str
+    max_iter: int
+    learning_rate_init: float
+
+
 class Multi_naivebayesParams(BaseModel):
     alpha: float
     fit_prior: bool = True
